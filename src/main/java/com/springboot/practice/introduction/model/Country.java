@@ -4,6 +4,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Column;
 
+// Used for DB operations later. Ignore for now
 @Entity
 public class Country {
     @Id

@@ -15,9 +15,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-@RestController
-@RequestMapping("/api")
-@Slf4j
+@RestController // Rest Controller Annotation indicates that this class is a controller that can servce HTTP REST Calls
+@RequestMapping("/api") // Request Mapping Annotation can either be used at the class level to set a shared path, or at the method
+                  // level to set a path + method for serving a HTTP Request
 public class HelloWorldController {
 
     private final RandomCountryService randomCountryService;
@@ -27,39 +27,15 @@ public class HelloWorldController {
         this.randomCountryService = randomCountryService;
     }
 
-    @GetMapping("/hello")
+    // Here is a hello world method. Use a request annotation to allow this method to service HTTP GET Requests
+    // Use "/hello" as the request path. Afterwards, use "http://localhost:8080/api/hello" in your browser to access / use this method
     public String hello() {
         return "Hello World";
     }
 
-    @GetMapping("/hello/country")
-    public String helloRandom() {
-        Country country = randomCountryService.getRandomCountry();
-        String name = (country != null && country.getName() != null) ? country.getName() : "World";
-        return "Hello " + name + "\n";
-    }
+    // After completing the above, write a new method with a Get annotation to return "hello + <RANDOMCOUNTRY>"
+    // Below is a commented piece of code to produce a random country.
 
-    @PostMapping("/hello/country")
-    public String helloRandomPost() {
-        Country country = randomCountryService.getRandomCountryAndIncrement();
-        String name = (country != null && country.getName() != null) ? country.getName() : "World";
-        return "Hello " + name + "\n";
-    }
+    //    Country country = randomCountryService.getRandomCountry();
 
-    @GetMapping("/hello/accessed")
-    public List<Country> getFrequentlyAccessedCountries() {
-        log.info("Fetching countries accessed more than once");
-        return randomCountryService.getFrequentlyAccessedCountries();
-    }
-
-    @DeleteMapping("/goodbye/{countryName}")
-    public String resetCountryAccesses(@PathVariable String countryName) {
-        log.info("Resetting accesses for country: {}", countryName);
-        Country country = randomCountryService.resetCountryAccesses(countryName);
-        if (country != null) {
-            return countryName + " accesses reset to 0\n";
-        } else {
-            return "Country not found: " + countryName + "\n";
-        }
-    }
 }
