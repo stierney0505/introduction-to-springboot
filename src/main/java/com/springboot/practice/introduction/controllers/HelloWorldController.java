@@ -15,9 +15,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
-@RestController // Rest Controller Annotation indicates that this class is a controller that can servce HTTP REST Calls
-@RequestMapping("/api") // Request Mapping Annotation can either be used at the class level to set a shared path, or at the method
-                  // level to set a path + method for serving a HTTP Request
+@RestController
+@RequestMapping("/api")
+@Slf4j // Annotation to add easy logging
 public class HelloWorldController {
 
     private final RandomCountryService randomCountryService;
@@ -27,15 +27,28 @@ public class HelloWorldController {
         this.randomCountryService = randomCountryService;
     }
 
-    // Here is a hello world method. Use a request annotation to allow this method to service HTTP GET Requests
-    // Use "/hello" as the request path. Afterwards, use "http://localhost:8080/api/hello" in your browser to access / use this method
     public String hello() {
         return "Hello World";
     }
 
-    // After completing the above, write a new method with a Get annotation to return "hello + <RANDOMCOUNTRY>"
-    // Below is a commented piece of code to produce a random country.
+    @GetMapping("/hello/country")
+    public String helloRandom() {
+        Country country = randomCountryService.getRandomCountry();
+        String name = (country != null && country.getName() != null) ? country.getName() : "World";
+        return "Hello " + name + "\n";
+    }
 
-    //    Country country = randomCountryService.getRandomCountry();
+    // This Method does the same as the above Get Mapped method, however it will modify the database as well. Due to this,
+    // It should use a POST request as resources are modified or created. Use a POST annotation to expose this method as a POST endpoint
+    // with a uri of "/hello/country". Afterwards take a look into the getRandomCountryAndIncrement method in the RandomCountryService class.
+    public String helloRandomPost() {
+        Country country = randomCountryService.getRandomCountryAndIncrement();
+        String name = (country != null && country.getName() != null) ? country.getName() : "World";
+        return "Hello " + name + "\n";
+    }
+
+    // After you review the RandomCountryService and fix the missing fields in the Country model, write a new method that retrieves
+    // the frequently accessed countries. Use a GET mapping to expose the method via GET requests. Use the .getFrequentlyAccessCountries method
+    // to retrieve the countries that have been accessed more than once and return them.
 
 }
