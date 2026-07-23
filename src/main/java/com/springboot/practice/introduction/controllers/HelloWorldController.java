@@ -17,7 +17,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/api")
-@Slf4j // Annotation to add easy logging
+@Slf4j
 public class HelloWorldController {
 
     private final RandomCountryService randomCountryService;
@@ -27,6 +27,7 @@ public class HelloWorldController {
         this.randomCountryService = randomCountryService;
     }
 
+    @GetMapping("/hello")
     public String hello() {
         return "Hello World";
     }
@@ -38,17 +39,25 @@ public class HelloWorldController {
         return "Hello " + name + "\n";
     }
 
-    // This Method does the same as the above Get Mapped method, however it will modify the database as well. Due to this,
-    // It should use a POST request as resources are modified or created. Use a POST annotation to expose this method as a POST endpoint
-    // with a uri of "/hello/country". Afterwards take a look into the getRandomCountryAndIncrement method in the RandomCountryService class.
+    @PostMapping("/hello/country")
     public String helloRandomPost() {
         Country country = randomCountryService.getRandomCountryAndIncrement();
         String name = (country != null && country.getName() != null) ? country.getName() : "World";
         return "Hello " + name + "\n";
     }
 
-    // After you review the RandomCountryService and fix the missing fields in the Country model, write a new method that retrieves
-    // the frequently accessed countries. Use a GET mapping to expose the method via GET requests. Use the .getFrequentlyAccessCountries method
-    // to retrieve the countries that have been accessed more than once and return them.
+    @GetMapping("/hello/accessed")
+    public List<Country> getFrequentlyAccessedCountries() {
+        log.info("Fetching countries accessed more than once");
+        return randomCountryService.getFrequentlyAccessedCountries();
+    }
 
+    // Now, create your own method to reset the number of country accesses. It should be a delete endpoint, and the logic
+    // for the delete operation should be handled in the RandomCountryService.java class. Write a method there and use in
+    // in your newly created controller method to reset the number of country accesses.
+
+    // Use "/goodbye/{countryName}" as you endpoint for your delete mapping. Use the (@PathVariable String countryName) in your
+    // method parameters to access a path variable from user requests. This allows for users specify the country to be deleted
+    // in the uri, such as "/goodbye/Ireland. After completing this controller aad service method, test it out by running the
+    // curl command from the readme.txt
 }

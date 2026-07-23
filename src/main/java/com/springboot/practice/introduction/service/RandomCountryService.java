@@ -16,17 +16,14 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-@Service // This Service annotation indicates that this class is a service component that should be available to other
-// componenets for injection. Note that in this repository there is no explicit creation of this class or the HelloWorldController class.
-// Instead, by using the @Service and @Controller annotation, Spring will automatically create these and utilize them. This allows for
-// quick and easy creation of web services.
+@Service
 public class RandomCountryService {
 
     private final CountryRepository countryRepository;
     private final List<Country> countries = new ArrayList<>();
     private final Random random = new Random();
 
-    @Autowired // Autowired annotation indicates that Spring should automatically inject an instance of the parameters when utilizing this class.
+    @Autowired
     public RandomCountryService(CountryRepository countryRepository) {
         this.countryRepository = countryRepository;
     }
@@ -68,12 +65,9 @@ public class RandomCountryService {
         return countries.get(random.nextInt(countries.size()));
     }
 
-    // This method retrieves a random country and increments a field titled times accessed
-    @Transactional // Transacational annotations are required when interacting with databases to ensure data consistency and integrity.
+    @Transactional
     public Country getRandomCountryAndIncrement() {
-        List<Country> allCountries = countryRepository.findAll(); // JPA Method to retrieve all countries from the database.
-        // In a real scenario fetching all rows from a database table is terrible, but this is a small test example
-        // Look into the CountryRepository.java class to see how little code is required to set up interactions with the database.
+        List<Country> allCountries = countryRepository.findAll();
         if (allCountries.isEmpty()) {
             return null;
         }
@@ -86,4 +80,12 @@ public class RandomCountryService {
     public List<Country> getFrequentlyAccessedCountries() {
         return countryRepository.findByTimesAccessedGreaterThan(1);
     }
+
+    // Now write a new method in this service to set reset the number of country accesses
+    // to 0. Remember to use a @Transactional annotation, as we are making database operations and
+    // thus need than annotation to protect data integrity.
+
+    // Also, this method should likely take in a string of the country whose accesses are getting reset.
+    // Use a method from "countryRepository.XXXX" to find and modify the coutnry.
+    // You can use countryRepository.save(countryObj) in the method to save your changes
 }
